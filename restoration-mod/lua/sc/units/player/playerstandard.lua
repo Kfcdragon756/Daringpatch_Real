@@ -470,7 +470,7 @@ end
 
 --These functions are for Breacher top off skill, allows reloading, shooting, and aiming while still interacting
 
-function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
+Hooks:OverrideFunction(PlayerStandard, "_start_action_interact", function(self, t, input, timer, interact_object)
 
 	if not managers.player:has_category_upgrade("player", "no_interrupt_interaction") then
 
@@ -520,11 +520,11 @@ function PlayerStandard:_start_action_interact(t, input, timer, interact_object)
 
 	self._unit:network():send("sync_interaction_anim", true, self._interact_params.tweak_data)
 
-end
+end)
 
 
 
-function PlayerStandard:_interupt_action_interact(t, input, complete)
+Hooks:OverrideFunction(PlayerStandard, "_interupt_action_interact", function(self, t, input, complete)
 
 	if self._interact_expire_t then
 
@@ -570,7 +570,7 @@ function PlayerStandard:_interupt_action_interact(t, input, complete)
 
 	end
 
-end
+end)
 
 
 
@@ -3538,7 +3538,7 @@ end
 
 
 
-function PlayerStandard:_check_action_interact(t, input)
+Hooks:OverrideFunction(PlayerStandard, "_check_action_interact", function(self, t, input)
 
 	if STI and STI.settings.interaction then
 
@@ -3790,7 +3790,7 @@ function PlayerStandard:_check_action_interact(t, input)
 
 	return new_action
 
-end
+end)
 
 
 
@@ -11319,7 +11319,7 @@ end
 
 
 
-function PlayerStandard:_play_equip_animation()
+Hooks:OverrideFunction(PlayerStandard, "_play_equip_animation", function(self)
 
 	local tweak_data = self._equipped_unit:base():weapon_tweak_data()
 
@@ -11333,7 +11333,7 @@ function PlayerStandard:_play_equip_animation()
 
 	self._equipped_unit:base():tweak_data_anim_play("equip", speed_multiplier)
 
-end
+end)
 
 
 
