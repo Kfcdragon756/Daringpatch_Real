@@ -27,15 +27,15 @@ local opts_pro_job_ponr_counter = {
 	enabled = true,
 	counter_target = 2,
 	on_executed = {
-		{ id = 400001, delay = 0, },
+		{ id = 400002, delay = 0, },
 	},
 }
 
 return {
     elements = {
 
-        -- PONR 
+        -- PONR
         restoration:gen_counter(400001, "pro_job_ponr_counter", Vector3(0, 0, 0), Rotation(0, 0, 0), opts_pro_job_ponr_counter),
-		restoration:gen_pointofnoreturn(400002 "pro_job_ponr", Vector3(0, 0, 0), Rotation(0, 0, 0), opts_pro_job_ponr),
+		restoration:gen_pointofnoreturn(400002, "pro_job_ponr", Vector3(0, 0, 0), Rotation(0, 0, 0), opts_pro_job_ponr),
     }
 }
