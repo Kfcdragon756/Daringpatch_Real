@@ -239,6 +239,7 @@ function GameSetup:load_packages()
 	end
 
 	local level_package = nil
+	local christmas_package
 
 	if not Global.level_data or not Global.level_data.level_id then
 		if not Application:editor() then
@@ -247,6 +248,9 @@ function GameSetup:load_packages()
 	else
 		local lvl_tweak_data = Global.level_data and Global.level_data.level_id and tweak_data.levels[Global.level_data.level_id]
 		level_package = lvl_tweak_data and lvl_tweak_data.package
+		if lvl_tweak_data and lvl_tweak_data.is_christmas_heist then
+			christmas_package = "packages/event_xmas"
+		end
 	end
 
 	if level_package then
@@ -263,6 +267,11 @@ function GameSetup:load_packages()
 
 			PackageManager:load(level_package)
 		end
+	end
+
+	if christmas_package and not PackageManager:loaded(christmas_package) then
+		PackageManager:load(christmas_package)
+		self._loaded_christmas_package = christmas_package
 	end
 
 	local contact = nil
@@ -367,6 +376,13 @@ function GameSetup:gather_packages_to_unload()
 		end
 
 		self._loaded_level_package = nil
+	end
+
+	if self._loaded_christmas_package then
+		if PackageManager:loaded(self._loaded_christmas_package) then
+			table.insert(self._packages_to_unload, self._loaded_christmas_package)
+		end
+		self._loaded_christmas_package = nil
 	end
 
 	if PackageManager:loaded(self._loaded_contact_package) then
