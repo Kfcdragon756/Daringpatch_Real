@@ -530,13 +530,15 @@ function IntimitateInteractionExt:_interact_blocked(player)
 end
 
 function CarryInteractionExt:_interact_blocked(player)
-	local result = not managers.player:can_carry(self._unit:carry_data():carry_id())
-	return result
+	local carry_data = self._unit:carry_data()
+	return not managers.player:can_carry(carry_data and carry_data:carry_id(), self._unit)
 end
 
 function CarryInteractionExt:can_select(player)
-	local result = CarryInteractionExt.super.can_select(self, player)
-		and managers.player:can_carry(self._unit:carry_data():carry_id())
-	return result
+	if not CarryInteractionExt.super.can_select(self, player) then
+		return false
+	end
+	local carry_data = self._unit:carry_data()
+	return managers.player:can_carry(carry_data and carry_data:carry_id(), self._unit)
 end
 

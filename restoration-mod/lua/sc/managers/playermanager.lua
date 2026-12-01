@@ -2934,18 +2934,35 @@ function PlayerManager:get_max_carry_weight()
 	return max_weight
 end
 
+local invalid_carry_units = setmetatable({}, {__mode = "k"})
+
 --- This function will be called to check whether the player can carry a bag.
-Hooks:PostHook(PlayerManager, "can_carry", "ResCarryStackerCanCarry", function(self, carry_id)
+Hooks:PostHook(PlayerManager, "can_carry", "ResCarryStackerCanCarry", function(self, carry_id, carry_unit)
 	if not Hooks:GetReturn() then
 		-- I don't think it ever *can*, but if the original can_carry returns false,
 		-- well, no point in looking further.
 		return false
 	end
 
-	local carry_type = tweak_data.carry[carry_id].type
-	local movement_penalty = nil
-		
-	movement_penalty = tweak_data.carry.types[carry_type].weight
+	local carry = tweak_data.carry
+	local carry_data = carry[carry_id]
+	local carry_type = carry_data and carry.types[carry_data.type]
+	if not carry_type then
+		-- The bag may become selectable once its carry ID arrives. Only deduplicate the warning.
+		if alive(carry_unit) and not invalid_carry_units[carry_unit] then
+			invalid_carry_units[carry_unit] = true
+			local level_id = Global.level_data and Global.level_data.level_id
+			local role = Network:is_server() and "host" or "client"
+			log(string.format(
+				"[CN Carry] Missing carry configuration: level=%s role=%s carry_id=%s carry_type=%s unit=%s key=%s editor_id=%s",
+				tostring(level_id), role, tostring(carry_id), tostring(carry_data and carry_data.type),
+				tostring(carry_unit:name()), tostring(carry_unit:key()), tostring(carry_unit:editor_id())
+			))
+		end
+		return false
+	end
+
+	local movement_penalty = carry_type.weight
 	local carried_weight_modifier = movement_penalty ~= nil 
 		and ((100 -movement_penalty) / 100) 
 		or 1
