@@ -547,6 +547,9 @@ mod.txt
 Corepre.lua（64位资源和地图框架初始化）
 ==[已删除]==addSC.xml
 
+restoration-mod\assets\units\pd2_dlc_gage_lmg\weapons\wpn_fps_lmg_rpk:
+wpn_fps_lmg_rpk.model（补回玩家RPK的脚架挂点）
+
 restoration-mod\lua\others:
 morale_boost.lua
 liberator_compat.lua（解放者天赋兼容，不再写入第三方脚本）
@@ -565,6 +568,9 @@ diagnostics.lua（AI武器统计的独立追加日志）
 restoration-mod\lua\sc\core:
 sequence_authority.lua（减少外观序列的重复遍历及名称解析）
 
+restoration-mod\lua\sc\setups:
+GameSetup.lua（恢复圣诞关卡资源包的加载与卸载）
+
 restoration-mod\lua\sc\loc:
 coreloc.lua
 loc.lua
@@ -579,6 +585,9 @@ copdamage.lua
 
 restoration-mod\lua\sc\units\civilians:
 civilianlogicflee.lua（报警平民的枪声威吓处理）
+
+restoration-mod\lua\sc\units\interactions:
+interactionext.lua（战利品选择和拾取检查提供袋子信息）
 
 restoration-mod\lua\sc\units\enemies\spooc\actions\lower_body:
 actionspooc.lua （修改了剑圣踢人的部分，备注关键词--绳之以法！）
@@ -613,7 +622,7 @@ playertweakdata.lua（增加倒地血量）
 
 restoration-mod\lua\sc\managers:
 menumanager.lua（最底下的LuaNetworking Receiver，还有吗？）
-playermanager.lua
+playermanager.lua（处理战利品配置缺失时的拾取检查和日志）
 hudmanagerpd2.lua
 blackmarketgui.lua（新增AI武器统计加载入口）
 explosionmanager.lua
@@ -636,6 +645,11 @@ restoration-mod\req\mission_script:
 man.lua
 chas.lua
 pal.lua
+roberts_v2.lua（错开GO银行警车和骚扰小队的刷兵时间）
+
+restoration-mod\req\mission_script_add:
+roberts_v2.lua（错开GO银行六名普通警察的出场时间）
+sah.lua（修复拍卖会任务脚本加载和撤离倒计时）
 
 restoration-mod\packages\res\misc:
 scassets.xml（当前与dev上游相同，保留完整资源注册表）
@@ -711,6 +725,12 @@ restoration-mod/lua/sc/compatibility/CNAIWeaponStats/model.lua  --用于AI武器
 restoration-mod/lua/sc/compatibility/CNAIWeaponStats/blackmarketgui.lua  --用于AI武器统计界面及详细/精简显示切换
 restoration-mod/lua/sc/compatibility/CNAIWeaponStats/diagnostics.lua  --用于AI武器统计的独立追加日志
 restoration-mod/lua/sc/core/sequence_authority.lua  --新增覆盖文件，原模组已有；用于减少敌人外观序列的重复遍历与解析
+restoration-mod/req/mission_script/roberts_v2.lua  --覆盖上游文件，错开GO银行警车和骚扰小队的刷兵时间
+restoration-mod/req/mission_script_add/roberts_v2.lua  --覆盖上游文件，错开GO银行六名普通警察的出场时间
+restoration-mod/req/mission_script_add/sah.lua  --覆盖上游文件，修复拍卖会任务脚本加载和撤离倒计时
+restoration-mod/assets/units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_rpk/wpn_fps_lmg_rpk.model  --覆盖上游模型，恢复玩家RPK的脚架挂点
+restoration-mod/lua/sc/units/interactions/interactionext.lua  --覆盖上游文件，为战利品拾取检查提供袋子信息
+restoration-mod/lua/sc/setups/GameSetup.lua  --覆盖上游文件，修复圣诞关卡生成剑圣头饰时缺少资源的问题
 
 
 已知存在但因调整修改和失去影响的问题：
