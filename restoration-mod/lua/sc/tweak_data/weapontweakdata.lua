@@ -38183,6 +38183,19 @@ self.x_czech.use_data.selection_index = 5
 		--DISABLED - ALREADY A PRIMARY
 			self.x_pm9.use_data.selection_index = 5
 
+	-- Give the primary Compact-5 its own slot before applying the ammo rules.
+	local primary_mp5 = deep_clone(self.new_mp5)
+	primary_mp5.use_data.selection_index = 2
+	primary_mp5.use_stance = "new_mp5"
+	primary_mp5.texture_name = "new_mp5"
+	primary_mp5.name_id = "bm_w_cn_mp5_primary"
+	self.cn_new_mp5_primary = primary_mp5
+
+	-- BeardLib equips this variant for remote players.
+	local primary_mp5_npc = deep_clone(self.mp5_npc)
+	primary_mp5_npc.use_data.selection_index = primary_mp5.use_data.selection_index
+	self.cn_new_mp5_primary_npc = primary_mp5_npc
+
 	--Automatically generate reasonableish stats for custom weapons.
 	--Someone please help me fix this for the new stat indexes -DMC
 	for id, weap in pairs(self) do

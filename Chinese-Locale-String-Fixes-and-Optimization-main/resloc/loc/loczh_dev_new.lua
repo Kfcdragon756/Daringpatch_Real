@@ -2123,6 +2123,7 @@ Hooks:Add("LocalizationManagerPostInit", "SC_Localization_CSF", function(loc)
         ["bm_mp7_sc_desc"] = "一款轻型冲锋枪，同时是Project-90冲锋枪的竞争对手。并不像某些人期待的那样具备下挂榴弹。\n\n可#{skill_color}#穿透护甲##造成#{skill_color}#75%##的伤害。",--且爆头非队长单位可额外造成#{skill_color}#66%##的伤害。",
         -- Compact-5/MP5
         ["bm_w_mp5"] = "Compact-5冲锋枪",
+        ["bm_w_cn_mp5_primary"] = "Compact-5冲锋枪",
         ["bm_mp5_sc_desc"] = "Gewehr-3的小妹妹。\n射击快速，精准同时操控简单，你还指望冲锋枪能比这更好吗？",
         -- Pachett/Sterling
         ["bm_wp_sterling_b_e11"] = "爆能E-11枪管",

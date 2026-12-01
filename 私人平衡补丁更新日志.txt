@@ -559,6 +559,7 @@ sequence_load_compat.lua（单位加载与序列通知时机兼容）
 restoration-mod\lua\sc\compatibility:
 CNOptionalWeapons.lua（新版第三方武器、旧配件ID及资源兼容）
 CNOptionalMelee.lua（保留HF Murasama的满蓄力自动出刀）
+CNPrimaryMP5.lua（主武器版Compact-5共用原模型时识别武器槽位）
 
 restoration-mod\lua\sc\compatibility\CNAIWeaponStats:
 model.lua（AI武器统计取值、难度预览及详细距离行）
@@ -718,6 +719,7 @@ restoration-mod/lua/others/resource_diagnostics.lua  --用于记录最后的单�
 restoration-mod/lua/others/sequence_load_compat.lua  --用于调整单位加载与序列通知时机
 restoration-mod/lua/sc/compatibility/CNOptionalWeapons.lua  --用于新版第三方武器与旧CN配件的兼容
 restoration-mod/lua/sc/compatibility/CNOptionalMelee.lua  --用于保留HF Murasama的满蓄力自动出刀
+restoration-mod/lua/sc/compatibility/CNPrimaryMP5.lua  --用于在预览和实战中识别主武器版Compact-5
 restoration-mod/assets/cn_optional_legacy/units/mods/weapons/*  --用于旧AR-23配件及第三方武器缺失模型、物理、材质和贴图的兼容
 restoration-mod/assets/cn_optional_legacy/guis/dlcs/mods/textures/pd2/blackmarket/icons/mods/*  --用于旧AR-23促销机械瞄具图标
 restoration-mod/loc/cn_optional_legacy/english.txt  --用于旧AR-23配件的备用文本

@@ -7258,3 +7258,25 @@ end
 Hooks:PostHook(BlackMarketTweakData, "init", "CN64_CounterDamage", function(self)
     if self.melee_weapons.klara then self.melee_weapons.klara.counter_damage = 36 end
 end)
+
+-- Use the finished factory so boosts, charms, and BeardLib attachments are available on both versions.
+Hooks:PostHook(BlackMarketTweakData, "_init_weapon_mods", "CNPrimaryMP5Factory", function(self, tweak_data)
+	local factory = tweak_data.weapon.factory
+	local original_id = "wpn_fps_smg_mp5"
+	local primary_id = "wpn_fps_smg_cn_mp5_primary"
+	local primary = deep_clone(factory[original_id])
+	local primary_npc = deep_clone(factory[original_id .. "_npc"])
+
+	-- BeardLib keeps custom factories out of the shared vanilla sync indices.
+	primary.custom = true
+	primary_npc.custom = true
+	factory[primary_id] = primary
+	factory[primary_id .. "_npc"] = primary_npc
+
+	for _, part in pairs(factory.parts) do
+		local stances = part.stance_mod
+		if stances and stances[original_id] then
+			stances[primary_id] = deep_clone(stances[original_id])
+		end
+	end
+end)

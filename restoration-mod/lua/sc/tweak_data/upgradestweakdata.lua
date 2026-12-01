@@ -95,6 +95,7 @@ Hooks:PostHook(UpgradesTweakData, "init", "ResLevelTableInit", function(self, tw
 				name_id = "weapons",
 				upgrades = {
 					"new_mp5",
+					"cn_new_mp5_primary",
 					"serbu",
 					"microphone",
 					"selfie",
@@ -369,6 +370,11 @@ Hooks:PostHook(UpgradesTweakData, "init", "ResLevelTableInit", function(self, tw
 			}			
 	}
 
+	self.definitions.cn_new_mp5_primary = {
+		category = "weapon",
+		factory_id = "wpn_fps_smg_cn_mp5_primary",
+		weapon_id = "cn_new_mp5_primary"
+	}
 	self.values.striker.reload_speed_multiplier = {1} -- no :^)
 	--Insert level variables into level_tree.
 	for i=1, 100 do
