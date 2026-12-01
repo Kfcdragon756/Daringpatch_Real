@@ -19,8 +19,72 @@ local mvec_right_ax = Vector3()
 local mvec_up_ay = Vector3()
 local mvec_spread_direction = Vector3()
 local is_pro = Global.game_settings and Global.game_settings.one_down
-local heal_attach = {"dr_wei_MR", "dr_wei_MR_saw"}
-local un_fire_weapon = {'saw', 'saw_secondary'}
+local cn_medical_heal_amounts = {dr_wei_MR = 0.6, dr_wei_MR_saw = 0.08}
+local cn_medical_heal_message = "CNMedicalWeaponHeal"
+
+local function cn_medical_part(weapon, weapon_id)
+	local part
+	if weapon_id == "new_raging_bull" then
+		part = "dr_wei_MR"
+	elseif weapon_id == "saw" or weapon_id == "saw_secondary" then
+		part = "dr_wei_MR_saw"
+	end
+	if part and weapon._blueprint and table.contains(weapon._blueprint, part) then
+		return part
+	end
+end
+
+local function cn_medical_allies(target, shooter)
+	local target_movement = alive(target) and target:movement()
+	local shooter_movement = alive(shooter) and shooter:movement()
+	local target_team = target_movement and target_movement.team and target_movement:team()
+	local shooter_team = shooter_movement and shooter_movement.team and shooter_movement:team()
+	return target_team and shooter_team and (target_team.id == shooter_team.id or
+		shooter_team.friends and shooter_team.friends[target_team.id])
+end
+
+function RaycastWeaponBase:_cn_heal_aimed_teammate()
+	local user_unit = self._setup.user_unit
+	if not alive(user_unit) or user_unit ~= managers.player:player_unit() then
+		return
+	end
+	local part = cn_medical_part(self, self:get_name_id())
+	local session = part and managers.network:session()
+	local camera = session and user_unit:camera()
+	if not camera then
+		return
+	end
+
+	local from = camera:position()
+	local to = from + camera:rotation():y() * 50000
+	local ray = World:raycast("ray", from, to, "slot_mask", managers.slot:get_mask("all_criminals", "bullet_blank_impact_targets"))
+	local target = ray and ray.unit
+	if target == user_unit or not cn_medical_allies(target, user_unit) then
+		return
+	end
+	local peer_id = managers.criminals:character_peer_id_by_unit(target)
+	local peer = peer_id and session:peer(peer_id)
+	if peer and peer:unit() == target then
+		LuaNetworking:SendToPeer(peer_id, cn_medical_heal_message, part)
+	end
+end
+
+LuaNetworking:AddReceiveHook(cn_medical_heal_message, cn_medical_heal_message, function(part, sender)
+	local amount = cn_medical_heal_amounts[part]
+	if not amount or not BaseNetworkHandler._verify_gamestate(BaseNetworkHandler._gamestate_filter.any_ingame) then
+		return
+	end
+	local session = managers.network:session()
+	local peer = session and session:peer(sender)
+	local shooter = peer and peer:unit()
+	local player = managers.player:player_unit()
+	if player ~= shooter and cn_medical_allies(player, shooter) then
+		local damage = player:character_damage()
+		if damage then
+			damage:restore_health(amount, true)
+		end
+	end
+end)
 
 local init_original = RaycastWeaponBase.init
 function RaycastWeaponBase:init(...)
@@ -740,69 +804,6 @@ end
 --Adds auto fire sound fix and MG Specialist skill.
 function RaycastWeaponBase:fire(from_pos, direction, dmg_mul, shoot_player, spread_mul, autohit_mul, suppr_mul, target_unit)
 
-	--===========================奶妈枪部分============================-
-	local weapon_hold = managers.player and managers.player.equipped_weapon_unit and managers.player:equipped_weapon_unit() and managers.player:equipped_weapon_unit():base():get_name_id()
-	--managers.mission._fading_debug_output:script().log("hold "..weapon_hold, Color.white)
-	local attachment_id = ''
-	--不适用本函数的武器则跳过
-	local run_medical_gun = true
-	for _,v in ipairs(un_fire_weapon) do
-		if weapon_hold == v then
-			run_medical_gun = false
-			break
-		end
-	end
-	--检测到奶妈配件就执行
-	local heal_attach_match = false
-	if run_medical_gun then
-		for _,b in ipairs(heal_attach) do
-			if table.contains(self._blueprint or {}, b) then
-				heal_attach_match = true
-				attachment_id = b
-				break
-			end
-		end
-	end
-	if not heal_attach_match then
-		--managers.mission._fading_debug_output:script().log("blueprint not found", Color.white)
-		--log('blueprint not found')
-		run_medical_gun = false
-	end
-	local camera
-	local from
-	local to
-	local raycast
-	local heal_damage = 0
-	if attachment_id == 'dr_wei_MR' then
-		heal_damage = -0.5
-	end
-	if weapon_hold == 'new_raging_bull' then
-		heal_damage = heal_damage - 0.1
-	end
-	if run_medical_gun and managers.player and managers.player:player_unit() then
-		camera = managers.player:player_unit():camera()
-		from = camera:position()
-		to = camera:position() + camera:rotation():y() * 50000
-		raycast = World:raycast("ray", from, to, "slot_mask", managers.slot:get_mask("all_criminals", "bullet_blank_impact_targets"))
-		if raycast and raycast.unit then
-			local peer_id = managers.criminals:character_peer_id_by_unit(raycast.unit)
-			local peer = peer_id and managers.network._session:peer(peer_id)
-			
-			if peer then
-				--managers.mission._fading_debug_output:script().log("heal = "..heal_damage, Color.white)
-				local healing_message = {
-					attchment = attachment_id,
-					heal_value = math.abs(heal_damage),
-					weapon_holding = weapon_hold
-				}
-				LuaNetworking:SendToPeer(peer_id, 'Resmod_Daring_heal_num', json.encode(healing_message))
-				
-				peer:send("sync_friendly_fire_damage", peer_id, peer:unit(), heal_damage, "fire")
-			end
-		end
-	end
-	--===========================结束============================-
-
 	if managers.player:has_activate_temporary_upgrade("temporary", "no_ammo_cost_buff") then
 		managers.player:deactivate_temporary_upgrade("temporary", "no_ammo_cost_buff")
 
@@ -939,6 +940,7 @@ function RaycastWeaponBase:fire(from_pos, direction, dmg_mul, shoot_player, spre
 	end
 
 	local ray_res = self:_fire_raycast(user_unit, from_pos, direction, dmg_mul, shoot_player, spread_mul, autohit_mul, suppr_mul, target_unit, ammo_usage)
+	self:_cn_heal_aimed_teammate()
 
 	if self:weapon_tweak_data().zippy and dmg_mul == 0 and not self._jammed then
 		local player_unit = managers.player:player_unit()
@@ -1347,13 +1349,18 @@ end
 function InstantBulletBase:on_collision(col_ray, weapon_unit, user_unit, damage, blank, no_sound)
 	local hit_unit = col_ray.unit
 	user_unit = alive(user_unit) and user_unit or nil
+	weapon_unit = alive(weapon_unit) and weapon_unit or nil
+	local weap_base = weapon_unit and weapon_unit:base()
+	local weapon_id = weap_base and weap_base.get_name_id and weap_base:get_name_id()
+	if (self == SawHit or weapon_id == "saw" or weapon_id == "saw_secondary" or
+		cn_medical_part(weap_base, weapon_id) == "dr_wei_MR") and cn_medical_allies(hit_unit, user_unit) then
+		return "friendly_fire"
+	end
 
 	if user_unit and self:chk_friendly_fire(hit_unit, user_unit) then
 		return "friendly_fire"
 	end
 
-	weapon_unit = alive(weapon_unit) and weapon_unit or nil
-	local weap_base = weapon_unit and weapon_unit:base()
 	local endurance_alive_chk = false
 
 	if hit_unit:damage() then
@@ -2395,70 +2402,3 @@ function RaycastWeaponBase:KFC_is_recategory(...)
 
 	return false
 end
-
---由于此处的fire函数对电锯、霰弹枪、下挂等武器不生效，所以此段可以暂且用于这类武器
-Hooks:PostHook(RaycastWeaponBase, "weapon_fire_rate", "Daring_sc_heal_player_ray_saw", function(self)
-	local weapon_hold = managers.player and managers.player.equipped_weapon_unit and managers.player:equipped_weapon_unit() and managers.player:equipped_weapon_unit():base():get_name_id()
-	--managers.mission._fading_debug_output:script().log("hold "..weapon_hold, Color.white)
-	local attachment_id = ''
-	--检测到不适用于fire函数的武器则通过
-	local un_fire_weapon_check = false
-	for _,v in ipairs(un_fire_weapon) do
-		if weapon_hold == v then
-			un_fire_weapon_check = true
-			break
-		end
-	end
-	--检测到奶妈配件就执行
-	local heal_attach_match = false
-	for _,b in ipairs(heal_attach) do
-		if table.contains(self._blueprint or {}, b) then
-			heal_attach_match = true
-			attachment_id = b
-			break
-		end
-	end
-	if not heal_attach_match or not un_fire_weapon_check then
-		--managers.mission._fading_debug_output:script().log("blueprint not found", Color.white)
-		--log('blueprint not found')
-		return
-	end
-	local camera
-	local from
-	local to
-	local raycast
-	local heal_damage = 0
-	if attachment_id == 'dr_wei_MR' then
-		heal_damage = -0.5
-	elseif attachment_id == 'dr_wei_MR_saw' then
-		heal_damage = -0.1
-	end
-	if weapon_hold == 'saw' or weapon_hold == 'saw_secondary' then
-		heal_damage = heal_damage + 0.02
-	end
-	if managers.player:player_unit() then
-		camera = managers.player:player_unit():camera()
-		from = camera:position()
-		to = camera:position() + camera:rotation():y() * 50000
-		raycast = World:raycast("ray", from, to, "slot_mask", managers.slot:get_mask("all_criminals", "bullet_blank_impact_targets"))
-		if raycast and raycast.unit then
-			local peer_id = managers.criminals:character_peer_id_by_unit(raycast.unit)
-			local peer = peer_id and managers.network._session:peer(peer_id)
-			
-			if peer then
-				--managers.mission._fading_debug_output:script().log("heal = "..heal_damage, Color.white)
-				local healing_message = {
-					attchment = attachment_id,
-					heal_value = math.abs(heal_damage),
-					weapon_holding = weapon_hold
-				}
-				LuaNetworking:SendToPeer(peer_id, 'Resmod_Daring_heal_num', json.encode(healing_message))
-				--[[if is_pro then
-					managers.mission._fading_debug_output:script().log("is_pro", Color.white)
-				end--]]
-				
-				peer:send("sync_friendly_fire_damage", peer_id, peer:unit(), heal_damage, "fire")
-			end
-		end
-	end
-end)

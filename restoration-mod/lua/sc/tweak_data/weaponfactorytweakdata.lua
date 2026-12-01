@@ -5507,7 +5507,7 @@ self.parts.dr_wei_MR = {
 						third_unit = "units/payday2/weapons/wpn_upg_dummy/wpn_upg_dummy",
 						supported = true,
 						stats = {
-							damage = ((is_pro and -89) or -30) 
+							damage = -30
 						},
 						internal_part = true,
 						--[[custom_stats = {
@@ -5521,6 +5521,7 @@ self.parts.dr_wei_MR = {
 					}
 
 self.parts.dr_wei_MR_saw = deep_clone(self.parts.dr_wei_MR)
+self.parts.dr_wei_MR_saw.stats.damage = is_pro and -89 or -30
 
 self.parts.dr_wei_MR_saw.name_id = "dr_wei_MR_saw"
 
@@ -5643,7 +5644,7 @@ self.wpn_fps_pis_rage.override = {
 					
 self.wpn_fps_pis_rage.override.dr_wei_MR = {
 						stats = {
-							damage = ((is_pro and -89) or -30),
+							damage = -30,
 							extra_ammo = 6,
 							reload = -1,
 							total_ammo_mod = 200  -- +60
@@ -5652,13 +5653,10 @@ self.wpn_fps_pis_rage.override.dr_wei_MR = {
 							--[[bullet_class = "PoisonBulletBase",
 							trail_effect = "_dmc/effects/warsaw_trail",
 							dot_data_name = "ammo_rip_pump",]]
-							hs_mult = ((is_pro and 60) or 1),
 							ammo_pickup_max_mul = 1.7,  --multi
             				ammo_pickup_min_mul = 1.85,
             				alt_ammo_pickup_max_mul = 1.7,
             				alt_ammo_pickup_min_mul = 1.85,
-							falloff_start_mult = ((is_pro and 0.01) or 1) ,
-							falloff_end_mult = ((is_pro and 0.01) or 1) ,
 						}
 					}
 self.wpn_fps_pis_rage_npc.override = deep_clone(self.wpn_fps_pis_rage.override)

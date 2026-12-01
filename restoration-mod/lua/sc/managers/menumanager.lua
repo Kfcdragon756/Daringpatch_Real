@@ -606,8 +606,7 @@ if VakaraAmmoGui then
 end
 
 
--- LuaNetworking Receiver  --本来应该是治疗枪的同步，但是把该同步的都放在这了
-Global.Daring_heal_attch_check = Global.Daring_heal_attch_check or ''
+-- LuaNetworking Receiver
 Hooks:Add("NetworkReceivedData", "NetworkReceivedData_Daring_sc_heal_player", function(sender, id, data)
 	local function ResMod_get_PeerUnit_by_PeerID(peer_id)
 		local session = managers.network and managers.network:session()
@@ -617,20 +616,15 @@ Hooks:Add("NetworkReceivedData", "NetworkReceivedData_Daring_sc_heal_player", fu
 		end
 	end
 
-    if id ~= "Resmod_Daring_heal_num" and id ~= "Resmod_Daring_is_pro_fixed_sync" and id ~= "sync_hd2offensive_red_trail" and id ~= "sync_hd2offensive_hud" and id ~= "sync_hd2offensive_throw" and id ~= "HaoJing_Played" then return end
+    if id ~= "Resmod_Daring_is_pro_fixed_sync" and id ~= "sync_hd2offensive_red_trail" and id ~= "sync_hd2offensive_hud" and id ~= "sync_hd2offensive_throw" and id ~= "HaoJing_Played" then return end
     local table_get_from_data = {}
     if id ~= "HaoJing_Played" then
         local ok, decoded = pcall(json.decode, data or "")
         if not ok or type(decoded) ~= "table" then return end
         table_get_from_data = decoded
     end
-	-- 应该是检测配件确认治疗枪的存在的
-    if id == "Resmod_Daring_heal_num" then
-        if table_get_from_data and table_get_from_data.attchment then
-            Global.Daring_heal_attch_check = table_get_from_data.attchment
-		end
 	-- 应该是为了改善专家模式不同步的问题，不确定是否有用
-	elseif id == 'Resmod_Daring_is_pro_fixed_sync' then
+	if id == 'Resmod_Daring_is_pro_fixed_sync' then
 		local is_pro = Global.game_settings and Global.game_settings.one_down
 		if Network:is_server() then
 			return

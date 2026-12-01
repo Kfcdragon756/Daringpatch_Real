@@ -1099,10 +1099,7 @@ end
 
 function PlayerDamage:damage_fire(attack_data)
 	if attack_data.damage < 0 then
-		--managers.mission._fading_debug_output:script().log("Check.."..Global.Daring_heal_attch_check, Color.white)
-		local heal_damage_d = math.abs(attack_data.damage)
-		--managers.mission._fading_debug_output:script().log("Heal = "..heal_damage_d, Color.white)
-		self:restore_health(heal_damage_d or 0.05, true)
+		return
 	end
 	if attack_data.is_hit then
 		return self:damage_fire_hit(attack_data)
@@ -1115,10 +1112,8 @@ function PlayerDamage:damage_fire(attack_data)
 		}
 	}
 
-	if attack_data.damage >= 0 then
-		if not self:can_take_damage(attack_data, damage_info) then
-			return
-		end
+	if not self:can_take_damage(attack_data, damage_info) then
+		return
 	end
 
 	local attack_pos = attack_data.position or attack_data.col_ray.position or attack_data.attacker_unit and alive(attack_data.attacker_unit) and attack_data.attacker_unit:position()

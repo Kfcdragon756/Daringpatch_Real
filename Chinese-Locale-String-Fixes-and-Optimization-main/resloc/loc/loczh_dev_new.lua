@@ -1939,10 +1939,10 @@ Hooks:Add("LocalizationManagerPostInit", "SC_Localization_CSF", function(loc)
         --Medical Bullets
         -- Bronco.44 Medic bullet
         ["dr_wei_MR"] = "治疗弹",
-        ["dr_wei_MR_desc"] = "使用新型技术特制的#{risk}#双层供弹##型#{stats_positive}#治疗子弹##用#{important_1}#伤害##换取在#{skill_color}#射击队友时为他们提供治疗##的能力，每一枪可以提供#{stats_positive}#6##点治疗量。\n#{important_1}#只对玩家队友有效；\n专家模式下，只能爆头敌人造成有效伤害。##\n\n#{heat_warm_color}#所有玩家必须更新到恢复Mod私人平衡补丁(V5)才能让此配件生效##",
+        ["dr_wei_MR_desc"] = "使用新型技术特制的#{risk}#双层供弹##型#{stats_positive}#治疗子弹##用#{important_1}#伤害##换取在#{skill_color}#射击队友时为他们提供治疗##的能力，每一枪可以提供#{stats_positive}#6##点治疗量。\n#{important_1}#治疗仅对玩家队友有效，射击队友不会造成伤害。##\n\n#{heat_warm_color}#治疗双方须使用支持此配件的同版CN补丁。##",
         -- Saw
         ["dr_wei_MR_saw"] = "治疗锯片",
-        ["dr_wei_MR_saw_desc"] = "一种魔法锯片使你能够#{skill_color}#对着队友锯来为他们提供治疗##（不限距离），每次攻击可以提供#{stats_positive}#0.8-2.4##点治疗量。\n\n#{important_1}#只对玩家队友有效。##\n\n#{heat_warm_color}#所有玩家必须更新到恢复Mod私人平衡补丁(V5)才能让此配件生效##",
+        ["dr_wei_MR_saw_desc"] = "装备魔法锯片后，#{skill_color}#瞄准队友使用电锯##，每次攻击可为其回复#{stats_positive}#0.8##点血量。\n\n#{important_1}#治疗仅对玩家队友有效，电锯不会伤害队友。##\n\n#{heat_warm_color}#治疗双方须使用支持此配件的同版CN补丁。##",
 
 
         -- Gecko Pistol  --tra

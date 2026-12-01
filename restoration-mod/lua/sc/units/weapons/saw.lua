@@ -25,6 +25,7 @@ function SawWeaponBase:fire(from_pos, direction, dmg_mul, shoot_player, spread_m
 	end
 	local user_unit = self._setup.user_unit
 	local ray_res, hit_something = self:_fire_raycast(user_unit, from_pos, direction, dmg_mul, shoot_player, spread_mul, autohit_mul, suppr_mul, target_unit)
+	self:_cn_heal_aimed_teammate()
 	if hit_something then
 		self:_start_sawing_effect()
 		local ammo_usage = 2
@@ -153,6 +154,9 @@ function SawHit:on_collision(col_ray, weapon_unit, user_unit, damage)
 		damage = damage * 2
 	end
 	local result = InstantBulletBase.on_collision(self, col_ray, weapon_unit, user_unit, damage)
+	if result == "friendly_fire" then
+		return result
+	end
 	if hit_unit:damage() and col_ray.body:extension() and col_ray.body:extension().damage then
 		damage = math.clamp(damage * managers.player:upgrade_value("saw", "lock_damage_multiplier", 1) * 4, 0, 200)
 		col_ray.body:extension().damage:damage_lock(user_unit, col_ray.normal, col_ray.position, col_ray.direction, damage)
