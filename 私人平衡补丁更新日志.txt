@@ -600,6 +600,7 @@ frag.lua
 projectilebase.lua（最底下--为HD2战备光束设置同步）
 raycastweaponbase.lua
 newraycastweaponbase.lua
+saw.lua（电锯友伤拦截及治疗同步）
 ==[已删除]==incendiaryburstgrenade.lua
 \trip_mine\tripminebase.lua
 
@@ -731,6 +732,7 @@ restoration-mod/req/mission_script_add/sah.lua  --覆盖上游文件，修复拍
 restoration-mod/assets/units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_rpk/wpn_fps_lmg_rpk.model  --覆盖上游模型，恢复玩家RPK的脚架挂点
 restoration-mod/lua/sc/units/interactions/interactionext.lua  --覆盖上游文件，为战利品拾取检查提供袋子信息
 restoration-mod/lua/sc/setups/GameSetup.lua  --覆盖上游文件，修复圣诞关卡生成剑圣头饰时缺少资源的问题
+restoration-mod/lua/sc/units/weapons/saw.lua  --覆盖上游文件，处理电锯攻击时的治疗同步并拦截友伤
 
 
 已知存在但因调整修改和失去影响的问题：
