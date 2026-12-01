@@ -25001,8 +25001,8 @@ self.parts.wpn_fps_upg_a_crossbow_explosion.stats = {spread = -12}
 				custom_stats = {
 					republic = true,
 					hip_mult = 1.1,
-					falloff_start_mult = 0.95,
-					falloff_end_mult = 0.95
+					falloff_start_mult = 0.98,
+					falloff_end_mult = 0.98
 				},
 				internal_part = true,
 				perks = {"bonus"},
@@ -25024,8 +25024,8 @@ self.parts.wpn_fps_upg_a_crossbow_explosion.stats = {spread = -12}
 				custom_stats = {
 					republic = true,
 					hip_mult = 1.2,
-					falloff_start_mult = 0.9,
-					falloff_end_mult = 0.9
+					falloff_start_mult = 0.96,
+					falloff_end_mult = 0.96
 				},
 				internal_part = true,
 				perks = {"bonus"},
@@ -25047,8 +25047,8 @@ self.parts.wpn_fps_upg_a_crossbow_explosion.stats = {spread = -12}
 				custom_stats = {
 					republic = true,
 					hip_mult = 1.3,
-					falloff_start_mult = 0.85,
-					falloff_end_mult = 0.85
+					falloff_start_mult = 0.94,
+					falloff_end_mult = 0.94
 				},
 				internal_part = true,
 				perks = {"bonus"},
