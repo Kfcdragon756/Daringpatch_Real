@@ -88,6 +88,20 @@ if BeardLib.Utils:FindMod("Marlin Model 1894 Custom") then
 end
 
 Hooks:PostHook(WeaponFactoryTweakData, "create_bonuses", "CNOptionalWeaponFactoryCompatibility", function(self)
+    -- BeardLib inherits the 1874 offsets for these second sights. Use the same
+    -- TTI sight reference that the 1894 mod uses for its rail-mounted optics.
+    local repeater_id = "wpn_fps_snp_winchester1894"
+    local repeater = self[repeater_id]
+    if repeater then
+        for _, id in ipairs({"wpn_fps_upg_o_xpsg33_magnifier", "wpn_fps_upg_o_sig"}) do
+            local part = self.parts[id]
+            local stances = part and part.stance_mod
+            if stances and stances.wpn_fps_snp_tti and table.contains(repeater.uses_parts, id) then
+                stances[repeater_id] = deep_clone(stances.wpn_fps_snp_tti)
+            end
+        end
+    end
+
     if self.parts.wpn_fps_snp_pd3_lynx_scope_piggyback then
         self.parts.wpn_fps_snp_pd3_lynx_scope_piggyback.supported = true
     end
