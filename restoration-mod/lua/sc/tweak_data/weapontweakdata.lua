@@ -5193,6 +5193,15 @@ Hooks:PostHook( WeaponTweakData, "_init_new_weapons", "SC_new_weapons", function
 	self:_init_money(weapon_data)
 end)
 
+local cn_revolver_tiers = {
+	korth = 180, x_korth = 180,
+	new_raging_bull = 180, x_rage = 180,
+	model3 = 180, x_model3 = 180,
+	mateba = 240, x_2006m = 240,
+	chinchilla = 240, x_chinchilla = 240,
+	lapd = 240, deckard = 240
+}
+
 Hooks:PostHook( WeaponTweakData, "init", "SC_weapons", function(self)
 	assert(self.osipr, "Resmod's custom assets aren't loading. Your copy of Resmod may be corrupt or Beardlib may not be installed correctly.") --force a crash on boot if custom assets aren't loading. Better to have an early tell vs crashing on failed enemy unit spawns mid-game, right?
 
@@ -38964,34 +38973,27 @@ if self.x_basset then  --双持格林霰弹枪 4.1
 		self.x_basset.AMMO_PICKUP = {self.x_basset.AMMO_PICKUP[1]*1.215, self.x_basset.AMMO_PICKUP[2]*1.215}
 	end
 
-local hancan = {self.x_rage, self.x_chinchilla, self.x_model3, self.x_2006m, self.x_korth, self.new_raging_bull, self.model3, self.chinchilla, self.mateba, self.deckard, self.lapd, self.korth}
-
-local hancan_160 = {"x_2006m", "x_chinchilla", "mateba", "deckard", "lapd", "chinchilla"}
-
-local hancan_180 = {"x_korth", "x_rage", "x_model3", "new_raging_bull", "model3", "korth"}
-
-for _, id in ipairs(hancan_180) do
-		local v = self[id]
-		if v then
-			v.AMMO_PICKUP = {v.AMMO_PICKUP[1]*0.72, v.AMMO_PICKUP[2]*0.75}
-			v.stats.damage = 91 -- Zero-based damage table: 90 base damage.
-			v.armor_piercing_chance = 0.75
-			v.can_shoot_through_wall = true
+-- The historical pickup tuning uses the pre-tier damage as its baseline.
+for id, tier in pairs(cn_revolver_tiers) do
+	local weapon = self[id]
+	if weapon then
+		if tier == 180 then
+			weapon.AMMO_PICKUP = {weapon.AMMO_PICKUP[1] * 0.72, weapon.AMMO_PICKUP[2] * 0.75}
+			weapon.stats.damage = 91 -- Zero-based damage table: 90 base damage.
+			weapon.hs_mult = nil
+			weapon.armor_piercing_chance = 0.75
+			weapon.can_shoot_through_wall = true
+		else
+			weapon.AMMO_PICKUP = {weapon.AMMO_PICKUP[1] * 0.77, weapon.AMMO_PICKUP[2] * 0.85}
+			weapon.stats.damage = 121 -- Zero-based damage table: 120 base damage.
+			weapon.hs_mult = 0.67
+			weapon.armor_piercing_chance = 1
 		end
 	end
+end
 
 if self.duke1911 then
 		self.duke1911.stats.damage = 90  -- [GPT合并1] ybspatch 新增/修改项
-	end
-
-for _, id in ipairs(hancan_160) do
-		local v = self[id]
-		if v then
-			v.AMMO_PICKUP = {v.AMMO_PICKUP[1]*0.77, v.AMMO_PICKUP[2]*0.85}
-			v.stats.damage = 121 -- Zero-based damage table: 120 base damage.
-			v.armor_piercing_chance = 1.0
-			v.hs_mult = 0.67
-		end
 	end
 
 if self.m134 then  --Vulcan加特林 原13.4
@@ -39124,6 +39126,8 @@ function WeaponTweakData:get_swap_speed_multiplier(weapon)
 end
 
 function WeaponTweakData:calculate_ammo_pickup(weapon, id)
+	-- Keep the fixed CN reserve and historical akimbo pickup multiplier for these revolvers.
+	local cn_revolver = cn_revolver_tiers[id] or id == "rsh12"
 	--Define % of total ammo to pickup baseline per damage tier.
 	--More damaging guns should pick up less ammo, as a tradeoff for their higher output.
 	local damage_tiers_pickup = {
@@ -39175,7 +39179,7 @@ function WeaponTweakData:calculate_ammo_pickup(weapon, id)
 			weapon.ammo_ratio = math.max(total_ammo_mult / 2, 1)
 		end
 		damage_mul = (not exclude_calcs and (damage_mul * 2)) or damage_mul
-		if not table.contains(weapon.categories, "keep_ammo_max") and not table.contains(weapon.categories, "nothing") then
+		if not cn_revolver and not table.contains(weapon.categories, "keep_ammo_max") and not table.contains(weapon.categories, "nothing") then
 			weapon.AMMO_MAX = math.ceil((3600 * (((weapon.use_data.selection_index == 2 or weapon.use_data.selection_index == 4) and 2) or 1) * total_dmg_mul)) / ((weapon_damage * damage_mul) * hs_mult)
 		end
 	end
@@ -39184,7 +39188,7 @@ function WeaponTweakData:calculate_ammo_pickup(weapon, id)
 	--Determine how much to multiply things by.
 	local pickup_multiplier = weapon.AMMO_MAX
 	local category_pickup_muls = { --Different gun categories have different pickup mults to compensate for various factors.
-		akimbo = 1.15,
+		akimbo = cn_revolver and 1.1 or 1.15,
 		pistol = 1.25, --Compensate for low range.
 			pistol_pdw = 0.675,
 			zippy = 0.15,
