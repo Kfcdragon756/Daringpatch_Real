@@ -7287,7 +7287,7 @@ Hooks:Add("LocalizationManagerPostInit", "SC_Localization_Perk_Decks_CSF", funct
         ["menu_deck11_3_desc_sc"] = "每层增益中每秒回复的血量额外增加##$perk_value_1##点。",
         ["menu_deck11_5_desc_sc"] = "每层增益的持续时间额外增加##$perk_value_1##秒。\n\n你可以放置##$perk_value_2##个尸体袋箱。",
         ["menu_deck11_7_desc_sc"] = "每层增益中每秒回复的血量再额外增加##$perk_value_1##点。",
-        ["menu_deck11_9_desc_sc"] = "每层增益将使你的移动速度加快##$perk_value_1##。\n\n天赋牌组完成奖励：你结束劫案后翻牌获得稀有物品的概率增加##10%##",
+        ["menu_deck11_9_desc_sc"] = "每层增益将使你的移动速度加快##$perk_value_1##。\n\n每次受到敌人对血量造成的伤害时，均会触发一次当前护甲的破甲无敌帧效果。\n\n天赋牌组完成奖励：你结束劫案后翻牌获得稀有物品的概率增加##10%##",
 
         -- Open your mind--
 

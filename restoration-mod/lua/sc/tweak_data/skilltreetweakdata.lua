@@ -3135,6 +3135,7 @@ self.skills.steroids = {
 			{
 				upgrades = {
 					"player_hot_speed_bonus",
+					"player_grinder_health_armor_break_grace",
 					"player_passive_loot_drop_multiplier_1"
 				},
 				cost = 4000,

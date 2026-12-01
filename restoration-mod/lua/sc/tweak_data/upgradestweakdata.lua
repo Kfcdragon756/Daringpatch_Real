@@ -2845,6 +2845,7 @@ if not restoration.Options:GetValue("OTHER/DisableSoloBoons") then
 	}
 	self.values.player.damage_to_hot_extra_ticks = {2}
 	self.values.player.hot_speed_bonus = {0.075}
+	self.values.player.grinder_health_armor_break_grace = {true}
 	
 	self.values.player.perk_armor_loss_multiplier = {
 		0.5,
@@ -7646,6 +7647,15 @@ function UpgradesTweakData:_saw_definitions()
 		upgrade = {
 			value = 1,
 			upgrade = "hot_speed_bonus",
+			category = "player"
+		}
+	}
+	self.definitions.player_grinder_health_armor_break_grace = {
+		name_id = "menu_deck11_9",
+		category = "feature",
+		upgrade = {
+			value = 1,
+			upgrade = "grinder_health_armor_break_grace",
 			category = "player"
 		}
 	}

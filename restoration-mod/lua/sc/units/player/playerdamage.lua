@@ -2968,10 +2968,47 @@ local function cn64_liberty_protection(self, attack_data, armor)
     end
     return false
 end
+
+local function cn_apply_armor_break_grace(self)
+    local _, duration = managers.blackmarket:equipped_armor_with_break_god_time()
+    if not duration then
+        return
+    end
+
+    local perk = managers.skilltree:get_specialization_value("current_specialization")
+    local t = managers.player:player_timer():time()
+    local grace_end = t + self._dmg_interval + duration * (perk == 15 and 0.5 or 1)
+    local current_end = Application:digest_value(self._next_allowed_dmg_t, false)
+    self._next_allowed_dmg_t = Application:digest_value(math.max(current_end, grace_end), true)
+end
+
+local function cn_is_enemy_health_attacker(player_unit, attacker_unit)
+    if not alive(attacker_unit) or attacker_unit == player_unit then
+        return false
+    end
+
+    local attacker_base = attacker_unit:base()
+    local thrower = attacker_base and attacker_base.thrower_unit and attacker_base:thrower_unit()
+    if alive(thrower) then
+        attacker_unit = thrower
+    end
+
+    local attacker_movement = attacker_unit:movement()
+    local player_movement = player_unit:movement()
+    local attacker_team = attacker_movement and attacker_movement.team and attacker_movement:team()
+    local player_team = player_movement and player_movement:team()
+    return attacker_team and attacker_team.foes and player_team and attacker_team.foes[player_team.id]
+end
+
 local cn64_res_health_damage = PlayerDamage._res_calc_health_damage
 function PlayerDamage:_res_calc_health_damage(attack_data)
     if cn64_liberty_protection(self, attack_data, false) then return 0 end
-    return cn64_res_health_damage(self, attack_data)
+    local health_lost = cn64_res_health_damage(self, attack_data)
+    if health_lost > 0 and managers.player:has_category_upgrade("player", "grinder_health_armor_break_grace")
+        and cn_is_enemy_health_attacker(self._unit, attack_data.attacker_unit) then
+        cn_apply_armor_break_grace(self)
+    end
+    return health_lost
 end
 local cn64_res_armor_damage = PlayerDamage._res_calc_armor_damage
 function PlayerDamage:_res_calc_armor_damage(attack_data)
@@ -2979,14 +3016,7 @@ function PlayerDamage:_res_calc_armor_damage(attack_data)
     local armor_before = self:get_real_armor()
     local result = cn64_res_armor_damage(self, attack_data)
     if armor_before > 0 and self:get_real_armor() <= 0 then
-        local _, duration = managers.blackmarket:equipped_armor_with_break_god_time()
-        if duration then
-            local perk = managers.skilltree:get_specialization_value("current_specialization")
-            local t = managers.player:player_timer():time()
-            local grace_end = t + self._dmg_interval + duration * (perk == 15 and 0.5 or 1)
-            local current_end = Application:digest_value(self._next_allowed_dmg_t, false)
-            self._next_allowed_dmg_t = Application:digest_value(math.max(current_end, grace_end), true)
-        end
+        cn_apply_armor_break_grace(self)
     end
     return result
 end

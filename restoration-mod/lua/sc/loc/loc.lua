@@ -6405,7 +6405,7 @@ Hooks:Add("LocalizationManagerPostInit", "SC_Localization_Perk_Decks_Eng", funct
 		["menu_deck11_3_desc_sc"] = "Stacks heal an additional ##$perk_value_1## health every second.",
 		["menu_deck11_5_desc_sc"] = "Stacks last an additional ##$perk_value_1## seconds.\n\nYou gain the ability to place ##$perk_value_2## body bag cases.",
 		["menu_deck11_7_desc_sc"] = "Stacks heal an additional ##$perk_value_1## health every second.",
-		["menu_deck11_9_desc_sc"] = "Every stack increases your movement speed by ##$perk_value_1.##\n\nDeck Completion Bonus: Your chance of getting a higher quality item during a PAYDAY is increased by ##10%.##",
+		["menu_deck11_9_desc_sc"] = "Every stack increases your movement speed by ##$perk_value_1.##\n\nTaking health damage from an enemy also triggers your equipped armor's armor-break invulnerability.\n\nDeck Completion Bonus: Your chance of getting a higher quality item during a PAYDAY is increased by ##10%.##",
 
 		--Open your mind--
 		["menu_deck13_1_desc_sc"] = "While your armor is up, you store health for every enemy you kill, to a maximum of ##$perk_value_1.##\n\nWhen your armor starts to regenerate after being completely depleted, you will gain health equal to the stored health amount.\n\nThe amount of health stored on kill depends on your equipped armor, with heavier armors storing less health per kill.",
