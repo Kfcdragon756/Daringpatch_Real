@@ -593,13 +593,19 @@ restoration-mod\lua\sc\units\civilians:
 civilianlogicflee.lua（报警平民的枪声威吓处理）
 
 restoration-mod\lua\sc\network\handlers:
-unitnetworkhandler.lua（恢复原版车内取包联机处理）
+unitnetworkhandler.lua（恢复原版车内取包处理，校验并同步客机特殊装备、打包补给及战利品拾取）
+
+restoration-mod\lua\sc\network:
+specialequipmentpickup.lua（追踪客机待确认的特殊装备，并按房主库存容量处理拾取）
 
 restoration-mod\lua\sc\units\vehicles:
 vehicledrivingext.lua（最后一名真人下车后复查AI队友座位）
 
 restoration-mod\lua\sc\units\interactions:
-interactionext.lua（战利品选择和拾取检查提供袋子信息）
+interactionext.lua（同步任务装备领取、汽油替换和战利品打包/拾取时序）
+
+restoration-mod\lua\sc\units\pickups:
+specialequipmentpickup.lua（房主确认后再领取客机拾起的地面任务装备）
 
 restoration-mod\lua\sc\units\enemies\spooc\actions\lower_body:
 actionspooc.lua （修改了剑圣踢人的部分，备注关键词--绳之以法！）
@@ -744,7 +750,10 @@ restoration-mod/req/mission_script/roberts_v2.lua  --覆盖上游文件，错开
 restoration-mod/req/mission_script_add/roberts_v2.lua  --覆盖上游文件，错开GO银行六名普通警察的出场时间
 restoration-mod/req/mission_script_add/sah.lua  --覆盖上游文件，修复拍卖会任务脚本加载和撤离倒计时
 restoration-mod/assets/units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_rpk/wpn_fps_lmg_rpk.model  --覆盖上游模型，恢复玩家RPK的脚架挂点
-restoration-mod/lua/sc/units/interactions/interactionext.lua  --覆盖上游文件，为战利品拾取检查提供袋子信息
+restoration-mod/lua/sc/network/handlers/unitnetworkhandler.lua  --覆盖上游文件，校验客机装备、补给及战利品拾取请求
+restoration-mod/lua/sc/network/specialequipmentpickup.lua  --跟踪待确认的特殊装备领取并检查主机库存容量
+restoration-mod/lua/sc/units/interactions/interactionext.lua  --覆盖上游文件，同步任务装备、汽油替换及战利品打包和拾取
+restoration-mod/lua/sc/units/pickups/specialequipmentpickup.lua  --房主确认后应用客机地面任务装备
 restoration-mod/lua/sc/setups/GameSetup.lua  --覆盖上游文件，修复圣诞关卡生成剑圣头饰时缺少资源的问题
 restoration-mod/lua/sc/units/weapons/saw.lua  --覆盖上游文件，处理电锯攻击时的治疗同步并拦截友伤
 restoration-mod/lua/sc/units/equipment/ecmjammerbase.lua  --覆盖上游文件，修复ECM退房时同步清理轮廓崩溃
