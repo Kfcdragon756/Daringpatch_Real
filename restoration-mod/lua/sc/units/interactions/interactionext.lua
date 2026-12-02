@@ -367,7 +367,7 @@ function IntimitateInteractionExt:interact(player)
 	end
 end
 
-function CarryInteractionExt:sync_interacted(peer, player, status, skip_alive_check)
+function CarryInteractionExt:sync_interacted(peer, player, status, skip_alive_check, defer_approval)
 	local no_player = player == nil
 	player = player or peer:unit()
 
@@ -407,7 +407,7 @@ function CarryInteractionExt:sync_interacted(peer, player, status, skip_alive_ch
 			self._unit:set_slot(0)
 		end
 
-		if peer then
+		if peer and not defer_approval and managers.player:get_synced_carry(peer:id()) then
 			managers.player:set_carry_approved(peer)
 		end
 	elseif self._remove_on_interact then
@@ -417,6 +417,7 @@ function CarryInteractionExt:sync_interacted(peer, player, status, skip_alive_ch
 	if no_player then
 		managers.mission:call_global_event("on_picked_up_carry", self._unit)
 	end
+	return true
 end
 
 --Overriden so Leech players won't get revived for real when saving a dude
@@ -542,3 +543,154 @@ function CarryInteractionExt:can_select(player)
 	return managers.player:can_carry(carry_data and carry_data:carry_id(), self._unit)
 end
 
+-- CN special equipment pickup
+local special_equipment_interact = SpecialEquipmentInteractionExt.interact
+function SpecialEquipmentInteractionExt:interact(player)
+	local name = self:give_special_equipment()
+	if not name or not alive(self._unit) then
+		return special_equipment_interact(self, player)
+	end
+	if not managers.player:can_pickup_equipment(name) or not self:active() or self:disabled() then
+		return
+	end
+
+	local session = managers.network:session()
+	if Network:is_client() and self._unit:id() ~= -1 then
+		local pending = managers.player:cn_begin_equipment_pickup(name, self, false)
+		if session._cn_pickup_supported then
+			-- Let the host award the item before this client plays its pickup sequence.
+			pending.deferred = true
+			BaseInteractionExt.interact(self, player)
+			session:send_to_host("sync_interacted", self._unit, -2, "cn_equipment_pickup:" .. pending.token .. ":" .. self.tweak_data, 1)
+			return true
+		end
+	end
+
+	return special_equipment_interact(self, player)
+end
+
+local multiple_equipment_interact = MultipleEquipmentBagInteractionExt.interact
+MultipleEquipmentBagInteractionExt.cn_equipment_bag = true
+
+function MultipleEquipmentBagInteractionExt:interact(player)
+	local name = self._special_equipment or "c4"
+	if not alive(self._unit) or not self:active() or self:disabled() or not managers.player:can_pickup_equipment(name) then
+		return
+	end
+	if Network:is_client() then
+		local pending = managers.player:cn_begin_equipment_pickup(name, self, true)
+		local session = pending.session
+		if session._cn_pickup_supported then
+			local equipment = managers.player:has_special_equipment(name)
+			local held = equipment and equipment.amount and Application:digest_value(equipment.amount, false) or 0
+			local wanted = math.max(1, (tweak_data.equipments.specials[name].quantity or 1) - held)
+			pending.deferred = true
+			BaseInteractionExt.interact(self, player)
+			session:send_to_host("sync_interacted", self._unit, -2, "cn_equipment_pickup:" .. pending.token .. ":bag:" .. self.tweak_data, wanted)
+			return
+		end
+	end
+	return multiple_equipment_interact(self, player)
+end
+
+local give_and_take_equipment = SpecialEquipmentGiveAndTakeInteractionExt.interact
+function SpecialEquipmentGiveAndTakeInteractionExt:interact(player)
+	local name = self:give_special_equipment()
+	local consumes_equipment = self._tweak_data and self._tweak_data.equipment_consume
+	if name then
+		if not alive(self._unit) or not self:active() or self:disabled() then
+			return
+		end
+		if not consumes_equipment and not managers.player:can_pickup_equipment(name) then
+			return
+		end
+	end
+
+	local session = managers.network:session()
+	if name and consumes_equipment and Network:is_client() and self._unit:id() ~= -1 and session._cn_pickup_supported then
+		if managers.player:cn_pending_equipment_pickup(name) then
+			return
+		end
+
+		local pending = managers.player:cn_begin_equipment_pickup(name, self, false)
+		pending.deferred = true
+		pending.give_and_take = true
+		BaseInteractionExt.interact(self, player)
+		session:send_to_host("sync_interacted", self._unit, -2, "cn_equipment_pickup:" .. pending.token .. ":give:" .. self.tweak_data, 1)
+		return true
+	end
+	return give_and_take_equipment(self, player)
+end
+
+local carry_interact = CarryInteractionExt.interact
+function CarryInteractionExt:interact(player)
+	local unit = self._unit
+	if not alive(unit) or not self:active() or self:disabled() then
+		return
+	end
+	local carry = unit:carry_data()
+	local carry_id = carry and carry:carry_id()
+	local player_manager = managers.player
+	if not carry_id or self:_interact_blocked(player) or carry:is_attached_to_zipline_unit() or player_manager:carry_blocked_by_cooldown() then
+		return
+	end
+	local session = managers.network:session()
+	if not Network:is_client() or not session._cn_pickup_supported or unit:id() == -1 then
+		return carry_interact(self, player)
+	end
+	if session._cn_carry_pickup then
+		return
+	end
+
+	BaseInteractionExt.interact(self, player)
+
+	local peer_id = session:local_peer():id()
+	local tweak_id = self.tweak_data
+	local multiplier = carry:multiplier()
+	local dye_initiated, has_dye_pack, dye_value_multiplier = carry:dye_pack_data()
+	local just_thrown = self._has_modified_timer and not carry:is_linked_to_unit()
+	local own_bag = just_thrown and carry:latest_peer_id() == peer_id
+	local token = (session._cn_carry_pickup_sequence or 0) + 1
+	session._cn_carry_pickup_sequence = token
+
+	local callback_id = "CNPendingCarryPickup"
+	local function finish(accepted)
+		DelayedCalls:Remove(callback_id)
+		session._cn_carry_pickup = nil
+		if managers.network:session() ~= session or player_manager:player_unit() ~= player or not alive(player) then
+			return
+		end
+		player:movement():set_carry_restriction(false)
+		if not accepted then
+			return
+		end
+
+		if just_thrown then
+			managers.achievment:award("murphys_laws")
+			local peta = tweak_data.achievement.peta_4
+			if own_bag and peta and carry_id == peta.carry_id and (managers.job:get_memory("kill_count_no_carry", true) or 0) >= peta.count then
+				managers.achievment:award_progress(peta.award)
+			end
+		end
+		player_manager:set_carry(carry_id, multiplier, dye_initiated, has_dye_pack, dye_value_multiplier)
+		if carry_id == "person" then
+			managers.mission:call_global_event("player_pickup_bodybag")
+		end
+		if alive(unit) then
+			if not self._remove_on_interact then
+				session:send_to_peers_synched_except(session:server_peer():id(), "sync_carry_interacted", unit, -2, tweak_id, carry_id)
+			end
+			self:sync_interacted(nil, player)
+			managers.mission:call_global_event("on_picked_up_carry", unit)
+		end
+		player_manager:register_carry(session:local_peer(), carry_id)
+	end
+
+	session._cn_carry_pickup = {token = token, finish = finish}
+	player:movement():set_carry_restriction(true)
+	DelayedCalls:Add(callback_id, session.CONNECTION_TIMEOUT, function()
+		finish(false)
+	end)
+	session:send_to_host("sync_carry_interacted", unit, -2, "cn_carry_pickup:" .. token .. ":" .. tweak_id, carry_id)
+	return true
+end

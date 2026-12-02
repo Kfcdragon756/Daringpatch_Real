@@ -159,6 +159,8 @@
 		<hook file="sc/managers/firemanager.lua" source_file="lib/managers/firemanager" />
 		<hook file="sc/managers/statisticsmanager.lua" source_file="lib/managers/statisticsmanager" />
 		<!--hook file="sc/managers/playermanager.lua" source_file="lib/managers/playermanager"-->
+		<hook file="sc/network/specialequipmentpickup.lua" source_file="lib/managers/playermanager" />
+		<hook file="sc/units/pickups/specialequipmentpickup.lua" source_file="lib/units/pickups/specialequipmentpickup" />
 		<!--hook file="sc/managers/groupaistatebesiege.lua" source_file="lib/managers/group_ai_states/groupaistatebesiege"-->
 		<!--hook file="sc/managers/groupaistatebase.lua" source_file="lib/managers/group_ai_states/groupaistatebase"-->
 		<hook file="sc/managers/blackmarketgui.lua" source_file="lib/managers/menu/blackmarketgui" />
