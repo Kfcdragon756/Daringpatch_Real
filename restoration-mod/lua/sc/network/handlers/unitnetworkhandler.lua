@@ -297,16 +297,7 @@ function UnitNetworkHandler:sync_store_loot_in_vehicle(vehicle, loot_bag, carry_
 	vehicle:vehicle_driving():sync_store_loot_in_vehicle(loot_bag, carry_id, multiplier)
 end
 
-function UnitNetworkHandler:server_give_vehicle_loot_to_player(vehicle, peer_id)
-	Application:debug("[DRIVING_NET] server_give_vehicle_loot_to_player")
-	vehicle:vehicle_driving():server_give_vehicle_loot_to_player(peer_id)
-end
-
-function UnitNetworkHandler:sync_give_vehicle_loot_to_player(vehicle, carry_id, multiplier, peer_id)
-	Application:debug("[DRIVING_NET] sync_give_vehicle_loot_to_player")
-	vehicle:vehicle_driving():sync_give_vehicle_loot_to_player(carry_id, multiplier, peer_id)
-end
-
+-- Vehicle loot pickup uses the current game handlers, which resolve the requesting peer from sender_rpc.
 function UnitNetworkHandler:sync_vehicle_interact_trunk(vehicle_unit, sender_rpc)
 	if not self._verify_gamestate(self._gamestate_filter.any_ingame) or not self._verify_sender(sender_rpc) then
 		return
