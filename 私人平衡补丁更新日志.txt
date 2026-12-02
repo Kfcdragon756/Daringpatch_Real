@@ -581,6 +581,9 @@ playerdamage.lua
 playerstandard.lua
 playermovement.lua（最底下添加了一个函数，关键词_for_myself）
 
+restoration-mod\lua\sc\units\beings\player:
+huskplayerbase.lua（补回客机单位销毁时的索敌清理）
+
 restoration-mod\lua\sc\units\enemies:
 copdamage.lua
 
@@ -606,6 +609,7 @@ saw.lua（电锯友伤拦截及治疗同步）
 \trip_mine\tripminebase.lua
 
 restoration-mod\lua\sc\units\equipment:
+ecmjammerbase.lua（处理退房时的ECM轮廓清理）
 sentrygundamage.lua（修改技能伤害计算方式）
 sentrygunbase.lua
 
@@ -735,6 +739,8 @@ restoration-mod/assets/units/pd2_dlc_gage_lmg/weapons/wpn_fps_lmg_rpk/wpn_fps_lm
 restoration-mod/lua/sc/units/interactions/interactionext.lua  --覆盖上游文件，为战利品拾取检查提供袋子信息
 restoration-mod/lua/sc/setups/GameSetup.lua  --覆盖上游文件，修复圣诞关卡生成剑圣头饰时缺少资源的问题
 restoration-mod/lua/sc/units/weapons/saw.lua  --覆盖上游文件，处理电锯攻击时的治疗同步并拦截友伤
+restoration-mod/lua/sc/units/equipment/ecmjammerbase.lua  --覆盖上游文件，修复ECM退房时同步清理轮廓崩溃
+restoration-mod/lua/sc/units/beings/player/huskplayerbase.lua  --覆盖上游文件，在客机单位销毁时撤销索敌登记
 
 
 已知存在但因调整修改和失去影响的问题：
