@@ -71,3 +71,36 @@ function VehicleDrivingExt:_detect_invalid_possition(t, dt)
 	end
 end
 --]]
+
+Hooks:PreHook(VehicleDrivingExt, "exit_vehicle", "CNCheckLateTeamAIVehicleExit", function(self, player)
+    if not alive(player) or player:brain() or self:_number_in_the_vehicle() ~= 1 or not self:find_seat_for_player(player) then
+        return
+    end
+
+    local vehicle = self._unit
+    local level = Global.level_data
+    DelayedCalls:Add("CNCheckLateTeamAIVehicleExit" .. tostring(vehicle:key()), 0.5, function()
+        if Global.level_data ~= level or not alive(vehicle) or vehicle:vehicle_driving() ~= self then
+            return
+        end
+        if self:_number_in_the_vehicle() ~= 0 then
+            return
+        end
+
+        local group_ai = managers.groupai and managers.groupai:state()
+        if not group_ai then
+            return
+        end
+
+        -- A replicated boarding animation may fill a seat after the normal evacuation.
+        for _, seat in pairs(self._seats) do
+            local occupant = seat.occupant
+            if alive(occupant) and group_ai:is_unit_team_AI(occupant) then
+                local movement = occupant:movement()
+                if movement and movement.vehicle_unit == vehicle and movement.vehicle_seat == seat then
+                    self:_evacuate_seat(seat)
+                end
+            end
+        end
+    end)
+end)
