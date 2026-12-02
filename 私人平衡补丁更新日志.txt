@@ -568,6 +568,7 @@ diagnostics.lua（AI武器统计的独立追加日志）
 
 restoration-mod\lua\sc\core:
 sequence_authority.lua（减少外观序列的重复遍历及名称解析）
+rats_static_unit_diagnostics.lua（记录鼠辈第一天客机缺失的地图单位）
 
 restoration-mod\lua\sc\setups:
 GameSetup.lua（恢复圣诞关卡资源包的加载与卸载）
@@ -589,6 +590,12 @@ copdamage.lua
 
 restoration-mod\lua\sc\units\civilians:
 civilianlogicflee.lua（报警平民的枪声威吓处理）
+
+restoration-mod\lua\sc\network\handlers:
+unitnetworkhandler.lua（恢复原版车内取包联机处理）
+
+restoration-mod\lua\sc\units\vehicles:
+vehicledrivingext.lua（最后一名真人下车后复查AI队友座位）
 
 restoration-mod\lua\sc\units\interactions:
 interactionext.lua（战利品选择和拾取检查提供袋子信息）
@@ -741,6 +748,9 @@ restoration-mod/lua/sc/setups/GameSetup.lua  --覆盖上游文件，修复圣诞
 restoration-mod/lua/sc/units/weapons/saw.lua  --覆盖上游文件，处理电锯攻击时的治疗同步并拦截友伤
 restoration-mod/lua/sc/units/equipment/ecmjammerbase.lua  --覆盖上游文件，修复ECM退房时同步清理轮廓崩溃
 restoration-mod/lua/sc/units/beings/player/huskplayerbase.lua  --覆盖上游文件，在客机单位销毁时撤销索敌登记
+restoration-mod/lua/sc/network/handlers/unitnetworkhandler.lua  --覆盖上游文件，恢复原版车内取包联机处理
+restoration-mod/lua/sc/units/vehicles/vehicledrivingext.lua  --覆盖上游文件，复查AI队友下车
+restoration-mod/lua/sc/core/rats_static_unit_diagnostics.lua  --新增鼠辈第一天客机地图单位诊断
 
 
 已知存在但因调整修改和失去影响的问题：
