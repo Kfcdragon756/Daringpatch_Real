@@ -1478,6 +1478,8 @@ Hooks:Add("LocalizationManagerPostInit", "ResMod_english_Localization_CSF", func
         ["RestorationModLogHuskAttentionDescID"] = "在房主的SuperBLT日志中记录客机死亡和单位注销时的索敌登记。",
         ["RestorationModLogRatsStaticUnitsTitleID"] = "记录鼠辈第一天缺失单位",
         ["RestorationModLogRatsStaticUnitsDescID"] = "客机进入鼠辈第一天时，在SuperBLT日志中记录缺失的地图单位。",
+        ["RestorationModLogEffectCleanupTitleID"] = "记录烟雾、毒气和尸体清理",
+        ["RestorationModLogEffectCleanupDescID"] = "在SuperBLT日志中记录烟雾/毒气的生命周期和尸体清理状态。",
         ["RestorationModHearNonLocalPECMTitleID"] = "播放其他玩家的便携式ECM音效",
         ["RestorationModHearNonLocalPECMDescID"] = "其他玩家激活便携式ECM时，播放相应音效。",
         ["RestorationModEnemySpawnSoundsTitleID"] = "敌人登场音效",

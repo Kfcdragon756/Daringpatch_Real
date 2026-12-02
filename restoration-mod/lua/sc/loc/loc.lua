@@ -448,6 +448,8 @@ Hooks:Add("LocalizationManagerPostInit", "ResMod_english_Localization_Init", fun
 			["RestorationModLogHuskAttentionDescID"] = "Logs remote player deaths and AI attention cleanup in the host's SuperBLT log.",
 			["RestorationModLogRatsStaticUnitsTitleID"] = "Log Rats Day 1 Map Units",
 			["RestorationModLogRatsStaticUnitsDescID"] = "Logs missing map units when joining Rats Day 1 as a client.",
+			["RestorationModLogEffectCleanupTitleID"] = "Log Smoke, Gas, and Corpse Cleanup",
+			["RestorationModLogEffectCleanupDescID"] = "Logs smoke/gas lifetimes and corpse disposal state in the SuperBLT log.",
 
 		--EXTRA OPTIONS
 		["RestorationModHearNonLocalPECMTitleID"] = "Pocket ECM Sounds From Other Players",

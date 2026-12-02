@@ -866,6 +866,7 @@
 			<option type="bool" default_value="false" name="LogOutfitStrings" />
 			<option type="bool" default_value="false" name="LogHuskAttention" />
 			<option type="bool" default_value="false" name="LogRatsStaticUnits" />
+			<option type="bool" default_value="false" name="LogEffectCleanup" />
 		</options>
 	</Options>
 	<!--///PACKAGES\\\-->
