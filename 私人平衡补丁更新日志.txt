@@ -587,6 +587,7 @@ huskplayerbase.lua（补回客机单位销毁时的索敌清理）
 
 restoration-mod\lua\sc\units\enemies:
 copdamage.lua
+copmovement.lua（修复AI循环换弹的时间查询）
 
 restoration-mod\lua\sc\units\civilians:
 civilianlogicflee.lua（报警平民的枪声威吓处理）
@@ -751,6 +752,7 @@ restoration-mod/lua/sc/units/beings/player/huskplayerbase.lua  --覆盖上游文
 restoration-mod/lua/sc/network/handlers/unitnetworkhandler.lua  --覆盖上游文件，恢复原版车内取包联机处理
 restoration-mod/lua/sc/units/vehicles/vehicledrivingext.lua  --覆盖上游文件，复查AI队友下车
 restoration-mod/lua/sc/core/rats_static_unit_diagnostics.lua  --新增鼠辈第一天客机地图单位诊断
+restoration-mod/lua/sc/units/enemies/copmovement.lua  --覆盖上游文件，修复AI循环换弹导致的联机崩溃
 
 
 已知存在但因调整修改和失去影响的问题：

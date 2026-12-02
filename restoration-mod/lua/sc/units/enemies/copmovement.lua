@@ -937,7 +937,8 @@ Hooks:OverrideFunction(CopMovement, "clbk_inventory", function(self, unit, event
 			self._reload_speed_multiplier = weapon_usage_tweak.RELOAD_SPEED or 1
 
 			if weap_tweak.reload == "looped" or weap_tweak.usage == "is_shotgun_pump" then
-				local non_looped_reload_time = HuskPlayerMovement.reload_times[weap_tweak.usage == "is_shotgun_pump" and "shotgun" or weap_tweak.hold or "rifle"]
+				local hold_type = weap_tweak.usage == "is_shotgun_pump" and "shotgun" or weap_tweak.hold or "rifle"
+				local non_looped_reload_time = HuskPlayerMovement:get_reload_animation_time(hold_type)
 
 				self._looped_reload_time = non_looped_reload_time / self._reload_speed_multiplier
 
