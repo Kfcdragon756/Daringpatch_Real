@@ -444,6 +444,8 @@ Hooks:Add("LocalizationManagerPostInit", "ResMod_english_Localization_Init", fun
 		["RestorationModDebugOptionsDescID"] = "Degugging options - Do not leave these on!",
 			["RestorationModLogOutfitStringsTitleID"] = "Log Outfit String Calls",
 			["RestorationModLogOutfitStringsDescID"] = "Logs when outfit string updates are called through NetworkPeer - WILL CAUSE PERFORMANCE DROPS",
+			["RestorationModLogHuskAttentionTitleID"] = "Log Remote Player Attention",
+			["RestorationModLogHuskAttentionDescID"] = "Logs remote player deaths and AI attention cleanup in the host's SuperBLT log.",
 
 		--EXTRA OPTIONS
 		["RestorationModHearNonLocalPECMTitleID"] = "Pocket ECM Sounds From Other Players",

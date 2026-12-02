@@ -861,6 +861,7 @@
 			<button name="DebugOptions" disabled="true" />
 			<divider name="tod_divider" size="8" />
 			<option type="bool" default_value="false" name="LogOutfitStrings" />
+			<option type="bool" default_value="false" name="LogHuskAttention" />
 		</options>
 	</Options>
 	<!--///PACKAGES\\\-->

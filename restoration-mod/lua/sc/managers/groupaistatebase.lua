@@ -2112,3 +2112,51 @@ function GroupAIStateBase:_add_drama(amount)
 	self._drama_data.amount = math.clamp(self._drama_data.amount + amount, 0, 1)
 	self._drama_data.zone = nil
 end
+
+local function cn_log_husk_attention(self, event, key, peer_id)
+	local level = Global.level_data and Global.level_data.level_id
+	local objects = self._attention_objects and self._attention_objects.all
+	local criminal = self._criminals and self._criminals[key]
+	log(string.format("[CN Attention] event=%s map=%s peer=%s unit=%s attention=%s criminal=%s",
+		event, tostring(level or "none"), tostring(peer_id or "none"), tostring(key or "none"),
+		tostring(objects and objects[key] ~= nil or false), tostring(criminal and (criminal.status or "active") or "none")))
+end
+
+Hooks:PreHook(GroupAIStateBase, "on_player_criminal_death", "CNLogHuskAttentionDeath", function(self, peer_id)
+	if not self._is_server or not restoration.Options:GetValue("LogHuskAttention") then
+		return
+	end
+	local network = managers.network
+	local local_peer_id = network and network:get_local_peer_id_safe()
+	if local_peer_id and peer_id and peer_id ~= local_peer_id then
+		local unit = network:get_peer_unit_safe(peer_id)
+		cn_log_husk_attention(self, "dead", unit and unit:key(), peer_id)
+	end
+end)
+
+Hooks:PreHook(GroupAIStateBase, "unregister_criminal", "CNLogHuskAttentionUnregisterBegin", function(self, unit)
+	if not self._is_server or not restoration.Options:GetValue("LogHuskAttention") or not alive(unit) then
+		return
+	end
+	local key = unit:key()
+	local base = self._player_criminals[key] and unit:base()
+	if not base or base.is_local_player then
+		return
+	end
+
+	local session = managers.network and managers.network:session()
+	local peer = session and session:peer_by_unit_key(key)
+	local peer_id = peer and peer:id()
+	self._cn_husk_unregister_logs = self._cn_husk_unregister_logs or {}
+	self._cn_husk_unregister_logs[unit] = {key = key, peer_id = peer_id}
+	cn_log_husk_attention(self, "unregister_begin", key, peer_id)
+end)
+
+Hooks:PostHook(GroupAIStateBase, "unregister_criminal", "CNLogHuskAttentionUnregisterEnd", function(self, unit)
+	local pending = self._cn_husk_unregister_logs
+	local snapshot = pending and pending[unit]
+	if snapshot then
+		pending[unit] = nil
+		cn_log_husk_attention(self, "unregister_end", snapshot.key, snapshot.peer_id)
+	end
+end)
