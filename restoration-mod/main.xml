@@ -77,6 +77,7 @@
 		<hook file="sc/core/coreunitdamage.lua" source_file="core/lib/units/coreunitdamage" />
 		<hook file="sc/core/coresetup.lua" source_file="core/lib/setups/coresetup" />
 		<hook file="sc/core/coreworldinstancemanager.lua" source_file="core/lib/managers/coreworldinstancemanager" />
+		<hook file="sc/core/rats_static_unit_diagnostics.lua" source_file="core/lib/utils/dev/editor/coreworlddefinition" />
 		<hook file="sc/core/coreenvironmentcontrollermanager.lua" source_file="core/lib/managers/coreenvironmentcontrollermanager" />
 		<hook file="sc/core/coresequencemanager.lua" source_file="core/lib/managers/coresequencemanager" />
 		<!--TWEAKDATA-->
@@ -862,6 +863,7 @@
 			<divider name="tod_divider" size="8" />
 			<option type="bool" default_value="false" name="LogOutfitStrings" />
 			<option type="bool" default_value="false" name="LogHuskAttention" />
+			<option type="bool" default_value="false" name="LogRatsStaticUnits" />
 		</options>
 	</Options>
 	<!--///PACKAGES\\\-->

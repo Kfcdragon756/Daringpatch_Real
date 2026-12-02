@@ -1476,6 +1476,8 @@ Hooks:Add("LocalizationManagerPostInit", "ResMod_english_Localization_CSF", func
         ["RestorationModLogOutfitStringsDescID"] = "记录通过NetworkPeer更新装备字符串的调用。\n会导致性能下降。",
         ["RestorationModLogHuskAttentionTitleID"] = "记录客机索敌状态",
         ["RestorationModLogHuskAttentionDescID"] = "在房主的SuperBLT日志中记录客机死亡和单位注销时的索敌登记。",
+        ["RestorationModLogRatsStaticUnitsTitleID"] = "记录鼠辈第一天缺失单位",
+        ["RestorationModLogRatsStaticUnitsDescID"] = "客机进入鼠辈第一天时，在SuperBLT日志中记录缺失的地图单位。",
         ["RestorationModHearNonLocalPECMTitleID"] = "播放其他玩家的便携式ECM音效",
         ["RestorationModHearNonLocalPECMDescID"] = "其他玩家激活便携式ECM时，播放相应音效。",
         ["RestorationModEnemySpawnSoundsTitleID"] = "敌人登场音效",

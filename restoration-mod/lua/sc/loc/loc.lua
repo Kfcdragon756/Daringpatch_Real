@@ -446,6 +446,8 @@ Hooks:Add("LocalizationManagerPostInit", "ResMod_english_Localization_Init", fun
 			["RestorationModLogOutfitStringsDescID"] = "Logs when outfit string updates are called through NetworkPeer - WILL CAUSE PERFORMANCE DROPS",
 			["RestorationModLogHuskAttentionTitleID"] = "Log Remote Player Attention",
 			["RestorationModLogHuskAttentionDescID"] = "Logs remote player deaths and AI attention cleanup in the host's SuperBLT log.",
+			["RestorationModLogRatsStaticUnitsTitleID"] = "Log Rats Day 1 Map Units",
+			["RestorationModLogRatsStaticUnitsDescID"] = "Logs missing map units when joining Rats Day 1 as a client.",
 
 		--EXTRA OPTIONS
 		["RestorationModHearNonLocalPECMTitleID"] = "Pocket ECM Sounds From Other Players",
