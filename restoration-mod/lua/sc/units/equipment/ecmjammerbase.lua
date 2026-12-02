@@ -109,15 +109,19 @@ end)
 
 
 
-Hooks:PostHook(ECMJammerBase, "_set_feedback_active", "_set_feedback_active_ready_outline_sync", function(self,state)
+Hooks:PostHook(ECMJammerBase, "_set_feedback_active", "_set_feedback_active_ready_outline_sync", function(self, state)
+	local contour = self._unit:contour()
+	if not contour then
+		return
+	end
+
+	-- The ECM can outlive the network session during map teardown.
+	local session = managers.network and managers.network:session()
+	contour:remove("deployable_interactable", session and true or false)
 	if state then
-		self._unit:contour():remove("deployable_interactable", true)
-		self._unit:contour():add("deployable_active")
+		contour:add("deployable_active")
 	else
-		if self._unit:contour() then
-			self._unit:contour():remove("deployable_interactable", true)
-			self._unit:contour():remove("deployable_active")
-		end
+		contour:remove("deployable_active")
 	end
 end)
 
